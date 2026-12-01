@@ -1,10 +1,10 @@
 import { getSellerOrders } from "../services/sellerOrders.js";
 
-// This intentionally reuses the existing seller ownership matcher without changing
-// the Orders page endpoint or its response. The small response is for header polling.
+// Queries only the latest 1 order at the database level for efficient polling
+// without doing full-table scans.
 export const getLatestOrder = async (req, res, next) => {
   try {
-    const { orders } = await getSellerOrders(req.seller.id);
+    const { orders } = await getSellerOrders(req.seller.id, { limit: 1 });
     const latest = orders[0];
     return res.json({
       success: true,

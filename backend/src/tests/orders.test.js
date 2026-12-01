@@ -161,6 +161,96 @@ describe("Orders Module & Seller Isolation (VED-06 / VED-01)", () => {
       expect(res.body.success).toBe(false);
       expect(res.body.message).toBe("Supabase connection timeout");
     });
+
+    it("should support pagination and pass page and limit to getSellerOrders", async () => {
+      const validToken = makeToken({ application_id: sellerId });
+
+      getSellerOrders.mockResolvedValueOnce({
+        productIds: new Set(["prod-1"]),
+        orders: [
+          {
+            id: "order-page-2",
+            order_number: "ORD-2002",
+            status: "Delivered",
+            created_at: "2026-11-12T10:00:00Z",
+            product: "Clay Lamp",
+            item_count: 1,
+            total: 200,
+            items: [{ id: "prod-1", name: "Clay Lamp", quantity: 1, sellingPrice: 200 }],
+          },
+        ],
+        total: 25,
+      });
+
+      supabase.from = vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+          }),
+        }),
+      });
+
+      const res = await request(app)
+        .get("/api/orders?page=2&limit=5")
+        .set("Authorization", validToken);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.length).toBe(1);
+      expect(res.body.pagination).toEqual({
+        page: 2,
+        limit: 5,
+        total: 25,
+      });
+
+      expect(getSellerOrders).toHaveBeenCalledWith(sellerId, { page: 2, limit: 5 });
+    });
+  });
+
+  describe("GET /api/orders/latest - Polling Optimization", () => {
+    it("should fetch only the latest 1 order via limit: 1", async () => {
+      const validToken = makeToken({ application_id: sellerId });
+
+      getSellerOrders.mockResolvedValueOnce({
+        productIds: new Set(["prod-1"]),
+        orders: [
+          {
+            id: "order-latest-99",
+            created_at: "2026-11-20T12:00:00Z",
+          },
+        ],
+      });
+
+      const res = await request(app)
+        .get("/api/orders/latest")
+        .set("Authorization", validToken);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data).toEqual({
+        id: "order-latest-99",
+        createdAt: "2026-11-20T12:00:00Z",
+      });
+
+      expect(getSellerOrders).toHaveBeenCalledWith(sellerId, { limit: 1 });
+    });
+
+    it("should return data: null if seller has no orders", async () => {
+      const validToken = makeToken({ application_id: sellerId });
+
+      getSellerOrders.mockResolvedValueOnce({
+        productIds: new Set(),
+        orders: [],
+      });
+
+      const res = await request(app)
+        .get("/api/orders/latest")
+        .set("Authorization", validToken);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data).toBeNull();
+    });
   });
 
   describe("PATCH /api/orders/:id/status - Status Progression Rules", () => {

@@ -16,7 +16,9 @@ function validate(values) {
   const value = Number(values.discountValue);
   if (!values.discountValue.trim() || !Number.isFinite(value) || value <= 0) errors.discountValue = "Enter a discount value greater than 0.";
   else if (values.discountType === "percentage" && value > 100) errors.discountValue = "Percentage discount cannot exceed 100.";
-  if (values.startDate && values.endDate && new Date(values.endDate) <= new Date(values.startDate)) errors.endDate = "End date must be after start date.";
+  // ---- new required date checks ----
+  if (!values.startDate) errors.startDate = "Start date is required.";
+  if (values.endDate && new Date(values.endDate) <= new Date(values.startDate)) errors.endDate = "End date must be after start date.";
   if (values.scope === "select_products" && values.productIds.length === 0) errors.productIds = "Select at least one product.";
   return errors;
 }

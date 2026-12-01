@@ -1,16 +1,11 @@
 import { supabase } from "../config/supabase.js";
+import { fetchSellerOrdersByProductIds, orderItems } from "./sellerOrders.js";
 
-const ordersTable = "orders";
 const productsTable = "seller_products";
 const reviewsTable = "product_reviews";
 const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const orderCache = new Map();
 const ORDER_CACHE_TTL_MS = 15_000;
-
-const orderItems = (items) => {
-  if (Array.isArray(items)) return items;
-  try { return JSON.parse(items || "[]"); } catch { return []; }
-};
 
 const sellerProducts = async (sellerId) => {
   const { data, error } = await supabase.from(productsTable).select("id, product_name, cover_image").eq("seller_id", sellerId);
@@ -19,7 +14,7 @@ const sellerProducts = async (sellerId) => {
 };
 
 // Orders have no seller_id. Their item IDs determine seller ownership, matching
-// the existing Orders endpoint.
+// the existing Orders endpoint. Filtered at DB level by product IDs.
 const sellerOrders = (sellerId) => {
   const cached = orderCache.get(sellerId);
   if (cached && cached.expiresAt > Date.now()) return cached.value;
@@ -27,15 +22,17 @@ const sellerOrders = (sellerId) => {
   // All four dashboard widgets need this same data. Caching the promise also
   // coalesces requests arriving at the same time into one Supabase read.
   const value = (async () => {
-    const [products, ordersResult] = await Promise.all([
-      sellerProducts(sellerId),
-      supabase.from(ordersTable).select("id, items, status, created_at"),
-    ]);
-    if (ordersResult.error) throw ordersResult.error;
+    const products = await sellerProducts(sellerId);
+    if (!products.length) {
+      return { products: [], orders: [] };
+    }
     const productIds = new Set(products.map((product) => product.id));
+    const matchingOrders = await fetchSellerOrdersByProductIds(productIds, {
+      select: "id, items, status, created_at",
+    });
     return {
       products,
-      orders: (ordersResult.data ?? []).filter((order) => orderItems(order.items).some((item) => productIds.has(item.id))),
+      orders: (matchingOrders ?? []).filter((order) => orderItems(order.items).some((item) => productIds.has(item.id))),
     };
   })();
 

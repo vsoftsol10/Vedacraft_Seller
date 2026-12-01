@@ -1,32 +1,3 @@
-// import { supabase } from "../config/supabase.js";
-
-// const ordersTable = "orders";
-// const productsTable = "seller_products";
-
-// const orderItems = (items) => {
-//   if (Array.isArray(items)) return items;
-//   try { return JSON.parse(items || "[]"); } catch { return []; }
-// };
-
-// export const getOrders = async (req, res, next) => {
-//   try {
-//     // Orders store product snapshots in `items`. Match those product IDs to the
-//     // signed-in seller's products so a seller only receives their own orders.
-//     const [{ data: products, error: productsError }, { data: orders, error: ordersError }] = await Promise.all([
-//       supabase.from(productsTable).select("id").eq("seller_id", req.seller.id),
-//       supabase.from(ordersTable).select("*").order("created_at", { ascending: false }),
-//     ]);
-//     if (productsError) throw productsError;
-//     if (ordersError) throw ordersError;
-
-//     const productIds = new Set((products ?? []).map(({ id }) => id));
-//     const sellerOrders = (orders ?? []).filter((order) => orderItems(order.items).some((item) => productIds.has(item.id)));
-//     return res.json({ success: true, data: sellerOrders });
-//   } catch (error) {
-//     return next(error);
-//   }
-// };
-
 import { supabase } from "../config/supabase.js";
 import { getSellerOrders, matchedSellerItems } from "../services/sellerOrders.js";
 
@@ -43,43 +14,68 @@ const canonicalStatus = (value) => {
 
 export const getOrders = async (req, res, next) => {
   try {
+    const page = req.query.page ? Math.max(1, parseInt(req.query.page, 10)) : null;
+    const limit = req.query.limit ? Math.max(1, parseInt(req.query.limit, 10)) : null;
+
+    const options = {};
+    if (page) options.page = page;
+    if (limit) options.limit = limit;
+    const hasPagination = Object.keys(options).length > 0;
+
     // Orders store product snapshots in `items`. Match those product IDs to the
     // signed-in seller's products so a seller only receives their own orders.
-    // getSellerOrders already narrows each order's items to this seller's own
-    // products and fetches only the columns required for fulfilment.
-    const [{ orders }, { data: seller, error: sellerError }] = await Promise.all([
-      getSellerOrders(req.seller.id),
-      supabase.from(sellersTable).select("full_name, business_name, store_name, address_line1, city, state, pin_code, country").eq("id", req.seller.id).maybeSingle(),
+    // getSellerOrders filters at the database level and narrows each order's items
+    // to this seller's own products and fetches only the columns required for fulfilment.
+    const [{ orders, total }, { data: seller, error: sellerError }] = await Promise.all([
+      hasPagination ? getSellerOrders(req.seller.id, options) : getSellerOrders(req.seller.id),
+      supabase
+        .from(sellersTable)
+        .select("full_name, business_name, store_name, address_line1, city, state, pin_code, country")
+        .eq("id", req.seller.id)
+        .maybeSingle(),
     ]);
     if (sellerError) throw sellerError;
 
-    const returnAddress = seller ? {
-      name: seller.store_name || seller.business_name || seller.full_name || "Seller",
-      address1: seller.address_line1 || "",
-      city: seller.city || "",
-      state: seller.state || "",
-      pinCode: seller.pin_code || "",
-      country: seller.country || "",
-    } : null;
+    const returnAddress = seller
+      ? {
+          name: seller.store_name || seller.business_name || seller.full_name || "Seller",
+          address1: seller.address_line1 || "",
+          city: seller.city || "",
+          state: seller.state || "",
+          pinCode: seller.pin_code || "",
+          country: seller.country || "",
+        }
+      : null;
 
     // Expose only the fields the frontend needs for fulfilment.
     // Never forward raw DB rows that may contain extra columns added later.
-    const safeOrders = orders.map(({ id, order_number, created_at, status, delivered_at, items, address, total, payment_method, product, item_count }) => ({
-      id,
-      order_number,
-      created_at,
-      status,
-      delivered_at,
-      items,
-      address,
-      total,
-      payment_method,
-      product,
-      item_count,
-      return_address: returnAddress,
-    }));
+    const safeOrders = (orders ?? []).map(
+      ({ id, order_number, created_at, status, delivered_at, items, address, total, payment_method, product, item_count }) => ({
+        id,
+        order_number,
+        created_at,
+        status,
+        delivered_at,
+        items,
+        address,
+        total,
+        payment_method,
+        product,
+        item_count,
+        return_address: returnAddress,
+      })
+    );
 
-    return res.json({ success: true, data: safeOrders });
+    const responsePayload = { success: true, data: safeOrders };
+    if (page || limit) {
+      responsePayload.pagination = {
+        page: page || 1,
+        limit: limit || safeOrders.length,
+        total: total !== undefined ? total : safeOrders.length,
+      };
+    }
+
+    return res.json(responsePayload);
   } catch (error) {
     return next(error);
   }
@@ -142,6 +138,5 @@ export const updateOrderStatus = async (req, res, next) => {
     });
   } catch (error) {
     return next(error);
-    
   }
 };

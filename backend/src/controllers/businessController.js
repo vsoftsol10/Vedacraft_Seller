@@ -11,21 +11,21 @@ const profileFields = "id, status, full_name, business_name, store_name, store_t
 const profileFieldsWithSubCategory = `${profileFields}, sub_category`;
 
 const toBusiness = (seller) => ({
-  businessName: seller.business_name || "",
-  storeName: seller.store_name || "",
-  storeType: seller.store_type || "",
-  subCategory: seller.sub_category || "",
-  storeDescription: seller.store_description || "",
-  panNumber: seller.pan_number || "",
-  gstNumber: seller.gst_number || "",
-  address1: seller.address_line1 || "",
-  city: seller.city || "",
-  state: seller.state || "",
-  pinCode: seller.pin_code || "",
-  country: seller.country || "India",
+  businessName: seller?.business_name || "",
+  storeName: seller?.store_name || "",
+  storeType: seller?.store_type || "",
+  subCategory: seller?.sub_category || "",
+  storeDescription: seller?.store_description || "",
+  panNumber: seller?.pan_number || "",
+  gstNumber: seller?.gst_number || "",
+  address1: seller?.address_line1 || "",
+  city: seller?.city || "",
+  state: seller?.state || "",
+  pinCode: seller?.pin_code || "",
+  country: seller?.country || "India",
 });
 
-const normaliseText = (value) => String(value).trim().replace(/\s+/g, " ");
+const normaliseText = (value) => String(value ?? "").trim().replace(/\s+/g, " ");
 
 const findSeller = async (sellerId) => {
   const result = await supabase
@@ -33,18 +33,18 @@ const findSeller = async (sellerId) => {
     .select(profileFieldsWithSubCategory)
     .eq("id", sellerId)
     .maybeSingle();
-  if (!result.error) return result.data;
-  // Keep existing sellers' profiles readable until migration 014 is deployed.
-  if (result.error.code !== "42703") throw result.error;
+  if (!result.error) return { data: result.data, hasSubCategory: true };
+  // Keep existing sellers' profiles readable until migration 014 (sub_category) is deployed.
+  if (result.error.code !== "42703" && result.error.code !== "PGRST204") throw result.error;
   const { data, error } = await supabase.from(table).select(profileFields).eq("id", sellerId).maybeSingle();
   if (error) throw error;
-  return data;
+  return { data, hasSubCategory: false };
 };
 
 const addTextField = (body, field, column, min, max, errors, payload, { allowEmpty = false } = {}) => {
   if (!Object.hasOwn(body, field)) return;
-  if (allowEmpty && body[field] === null) {
-    payload[column] = null;
+  if (body[field] === null || (allowEmpty && body[field] === "")) {
+    payload[column] = allowEmpty ? (body[field] === "" ? "" : null) : null;
     return;
   }
   if (typeof body[field] !== "string") {
@@ -101,7 +101,7 @@ const validateTaxIdsWhenEnabled = async (body, sellerId, errors, payload) => {
 
 export const getBusiness = async (req, res) => {
   try {
-    const seller = await findSeller(req.seller.id);
+    const { data: seller } = await findSeller(req.seller.id);
     if (!seller) return res.status(404).json({ success: false, message: "No seller profile is linked to this account." });
     return res.json({ success: true, data: toBusiness(seller) });
   } catch (error) {
@@ -112,7 +112,7 @@ export const getBusiness = async (req, res) => {
 
 export const updateBusiness = async (req, res) => {
   try {
-    const seller = await findSeller(req.seller.id);
+    const { data: seller, hasSubCategory } = await findSeller(req.seller.id);
     if (!seller) return res.status(404).json({ success: false, message: "No seller profile is linked to this account." });
     if (REQUIRE_APPROVED && !APPROVED_STATUSES.includes(seller.status)) {
       return res.status(403).json({ success: false, message: "Your account must be approved before you can edit business information." });
@@ -123,27 +123,47 @@ export const updateBusiness = async (req, res) => {
     const payload = {};
 
     // Explicit allowlist: absent fields are preserved, including business_name.
-    addTextField(body, "businessName", "business_name", 2, 150, errors, payload);
+    addTextField(body, "businessName", "business_name", 2, 150, errors, payload, { allowEmpty: true });
     addTextField(body, "storeName", "store_name", 2, 100, errors, payload);
     addTextField(body, "storeType", "store_type", 2, 100, errors, payload, { allowEmpty: true });
-    addTextField(body, "subCategory", "sub_category", 2, 100, errors, payload, { allowEmpty: true });
+    if (hasSubCategory) {
+      addTextField(body, "subCategory", "sub_category", 2, 100, errors, payload, { allowEmpty: true });
+    }
     addTextField(body, "storeDescription", "store_description", 0, 1000, errors, payload, { allowEmpty: true });
-    addTextField(body, "address1", "address_line1", 2, 300, errors, payload);
-    addTextField(body, "city", "city", 2, 100, errors, payload);
-    addTextField(body, "state", "state", 2, 100, errors, payload);
-    addTextField(body, "pinCode", "pin_code", 3, 12, errors, payload);
-    addTextField(body, "country", "country", 2, 100, errors, payload);
+    addTextField(body, "address1", "address_line1", 2, 300, errors, payload, { allowEmpty: true });
+    addTextField(body, "city", "city", 2, 100, errors, payload, { allowEmpty: true });
+    addTextField(body, "state", "state", 2, 100, errors, payload, { allowEmpty: true });
+    addTextField(body, "pinCode", "pin_code", 3, 12, errors, payload, { allowEmpty: true });
+    addTextField(body, "country", "country", 2, 100, errors, payload, { allowEmpty: true });
     await validateTaxIdsWhenEnabled(body, seller.id, errors, payload);
 
     if (Object.keys(errors).length) return res.status(400).json({ success: false, message: "Please correct the highlighted fields.", errors });
 
     payload.updated_at = new Date().toISOString();
-    const { data: updated, error } = await supabase
+
+    const selectFields = hasSubCategory ? profileFieldsWithSubCategory : profileFields;
+
+    let { data: updated, error } = await supabase
       .from(table)
       .update(payload)
       .eq("id", seller.id)
-      .select(profileFieldsWithSubCategory)
+      .select(selectFields)
       .single();
+
+    // Fallback: If sub_category is not deployed on Supabase (error 42703 or PGRST204),
+    // retry update without sub_category so save changes succeeds without throwing 500.
+    if (error && (error.code === "PGRST204" || error.code === "42703") && payload.sub_category !== undefined) {
+      delete payload.sub_category;
+      const retryResult = await supabase
+        .from(table)
+        .update(payload)
+        .eq("id", seller.id)
+        .select(profileFields)
+        .single();
+      updated = retryResult.data;
+      error = retryResult.error;
+    }
+
     if (error) throw error;
 
     return res.json({ success: true, message: "Business information updated successfully.", data: toBusiness(updated) });

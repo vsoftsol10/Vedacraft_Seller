@@ -10,12 +10,12 @@ export async function saveBusiness(values) {
     storeName: values.storeName,
     storeType: values.storeType,
     subCategory: values.subCategory || null,
-    storeDescription: values.storeDescription,
-    address1: values.address1,
-    city: values.city,
-    state: values.state,
-    pinCode: values.pinCode,
-    country: values.country,
+    storeDescription: values.storeDescription || "",
+    address1: values.address1 || "",
+    city: values.city || "",
+    state: values.state || "",
+    pinCode: values.pinCode || "",
+    country: values.country || "India",
   };
   if (values.businessName) payload.businessName = values.businessName;
   const { data } = await client.put('/business', payload);
