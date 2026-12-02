@@ -16,8 +16,10 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
 import { warnIfTranslationDisabled } from "./services/translationService.js";
+import { apiNotFound, apiRateLimiter, errorHandler, securityHeaders } from "./middlewares/serverSecurity.js";
 
 const app = express();
+app.disable("x-powered-by");
 // Render's edge proxy forwards the original client address in X-Forwarded-For.
 // Trust the single proxy hop so express-rate-limit can key requests by IP.
 app.set("trust proxy", 1);
@@ -27,9 +29,11 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || process.env.CLIENT_URL || "
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+app.use(securityHeaders);
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use("/api", apiRateLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/profile", profileRoutes);
@@ -46,15 +50,9 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/documents", documentRoutes);
 app.get("/", (_req, res) => res.send("Veda Crafts API is running"));
 app.get("/api/health", (_req, res) => res.json({ status: "ok", timestamp: new Date().toISOString() }));
+app.use("/api", apiNotFound);
 
-app.use((error, _req, res, _next) => {
-  console.error(error);
-  const duplicate = error.code === "23505";
-  res.status(duplicate ? 409 : error.status || 500).json({
-    success: false,
-    message: duplicate ? "Duplicate SKU or Product ID" : error.message || "Something went wrong",
-  });
-});
+app.use(errorHandler);
 
 const port = process.env.PORT || 5000;
 app.listen(port, () => console.log(`Server running on port ${port}`));

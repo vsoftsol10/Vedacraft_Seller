@@ -37,7 +37,8 @@ const sendResetEmail = async ({ email, name, token }) => {
   });
   if (!response.ok) {
     const details = await response.text();
-    const error = new Error(`Brevo could not send the password-reset email (${response.status}). ${details}`);
+    console.error(`Brevo email request failed (${response.status}):`, details);
+    const error = new Error(`Brevo could not send the password-reset email (${response.status}).`);
     error.status = 502;
     throw error;
   }

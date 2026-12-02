@@ -147,7 +147,7 @@ const autoTranslateProduct = async (product, { columns = TRANSLATION_COLUMNS, fo
 };
 const applyListFilters = (query, queryParams) => {
   let filtered = query;
-  if (queryParams.search) { const value = queryParams.search.replace(/[%_,()]/g, ""); filtered = filtered.or(`product_name.ilike.%${value}%,product_id.ilike.%${value}%,sku.ilike.%${value}%`); }
+  if (queryParams.search) { const value = queryParams.search.replace(/[%_,().:"'\\]/g, "").trim(); if (value) filtered = filtered.or(`product_name.ilike.%${value}%,product_id.ilike.%${value}%,sku.ilike.%${value}%`); }
   if (queryParams.category) filtered = filtered.eq("category", queryParams.category);
   if (["active", "inactive"].includes(queryParams.isActive)) filtered = filtered.eq("is_active", queryParams.isActive === "active");
   if (queryParams.stockStatus) filtered = filtered.eq("stock_status", queryParams.stockStatus);
