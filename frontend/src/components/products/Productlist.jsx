@@ -412,7 +412,7 @@
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Plus, Upload, Package, IndianRupee, Box, Star, MoreVertical, Eye, Pencil, Trash2, Check, X, ChevronDown } from "lucide-react";
-import { deleteProduct, getProductCategories, getProducts, getProductStats, translateMissingProducts, updateProductStatus } from "../../api/productapi";
+import { deleteProduct, getProductCategories, getProducts, getProductStats, updateProductStatus } from "../../api/productapi";
 import ProductDetails from "./ProductDetails";
 import BulkUploadProducts from "./Bulkproductupload";
 import BulkQuantityUpdate from "./BulkQuantityUpdate";
@@ -492,7 +492,6 @@ export default function ProductsList() {
   const [category, setCategory] = useState("");
   const [activityStatus, setActivityStatus] = useState("");
   const [stockStatus, setStockStatus] = useState("");
-  const [translationBusy, setTranslationBusy] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const toolbarRef = useRef(null);
   const [loading, setLoading] = useState(true);
@@ -600,8 +599,6 @@ export default function ProductsList() {
     setOpenMenu(null);
   };
 
-  const handleTranslateMissing = async () => { if (!window.confirm("Translate missing product languages for up to 50 products?")) return; try { setTranslationBusy(true); await translateMissingProducts(); await loadData(); } catch (error) { setActionError(error?.response?.data?.message || "Unable to translate missing products"); } finally { setTranslationBusy(false); } };
-
   const clearFilters = () => {
     setCategory("");
     setActivityStatus("");
@@ -660,7 +657,6 @@ const handleToggleStatus = async (product) => {
           <p className={PAGE_SUBTITLE}>Manage your products, inventory and pricing all in one place</p>
         </div>
         <div className="flex gap-2.5">
-          <button type="button" className={BULK_ADD_BTN} disabled={translationBusy} onClick={handleTranslateMissing}>Translate missing</button>
           <div className="relative flex-1 sm:flex-none" ref={bulkActionRef}>
             <button type="button" className={BULK_ADD_BTN} onClick={() => setBulkActionOpen((open) => !open)} aria-expanded={bulkActionOpen}>
               <Upload size={18} /> Bulk Action <ChevronDown size={17} className={bulkActionOpen ? "rotate-180 transition-transform" : "transition-transform"} />
@@ -799,24 +795,20 @@ const handleToggleStatus = async (product) => {
                 <td className={TD}>{p.category}</td>
                 <td className={TD}>₹{Number(p.pricing?.sellingPrice ?? 0).toLocaleString("en-IN")}</td>
                 <td className={TD}>
-  <div className="flex items-center gap-2">
-    <button
-      type="button"
-      role="switch"
-      aria-checked={p.isActive}
-      aria-label={`Toggle status for ${p.productName}`}
-      onClick={() => handleToggleStatus(p)}
-      className={`${TOGGLE_TRACK} ${p.isActive ? "bg-[#4f9d5d]" : "bg-[#d9534f]"}`}
-    >
-      <span
-        className={`${TOGGLE_THUMB} ${p.isActive ? "translate-x-6" : "translate-x-1"}`}
-      />
-    </button>
-    <span className={`text-[13px] font-medium ${p.isActive ? "text-[#277437]" : "text-[#c93636]"}`}>
-      {p.isActive ? "Active" : "Inactive"}
-    </span>
-  </div>
-</td>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={p.isActive}
+                    aria-label={`Toggle status for ${p.productName}`}
+                    title={p.isActive ? "Active" : "Inactive"}
+                    onClick={() => handleToggleStatus(p)}
+                    className={`${TOGGLE_TRACK} ${p.isActive ? "bg-[#4f9d5d]" : "bg-[#d9534f]"}`}
+                  >
+                    <span
+                      className={`${TOGGLE_THUMB} ${p.isActive ? "translate-x-6" : "translate-x-1"}`}
+                    />
+                  </button>
+                </td>
                 <td className={TD}>
                   <span className={`${STOCK_BADGE_BASE} ${STOCK_BADGE_STYLES[stockLabel] || "bg-[#f1f1f1] text-[#555]"}`}>
                     {stockLabel}

@@ -5,7 +5,6 @@ import RevenueChart from "../components/dashboard/RevenueChart";
 import SalesByCategoryChart from "../components/dashboard/SalesByCategoryChart";
 import RecentOrdersTable from "../components/dashboard/RecentOrdersTable";
 import TopProductsTable from "../components/dashboard/TopProductsTable";
-import LowStockAlert from "../components/dashboard/LowStockAlert";
 import { fetchDashboard } from "../api/dashboardapi";
 import { fetchProfile } from "../api/profileapi";
 
@@ -57,11 +56,10 @@ export default function Dashboard() {
         <RevenueChart data={dashboard?.revenueTrend ?? []} />
         <SalesByCategoryChart data={dashboard?.categorySales ?? []} />
       </div>
-      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RecentOrdersTable orders={dashboard?.recentOrders ?? []} />
         <TopProductsTable products={dashboard?.topProducts ?? []} />
       </div>
-      <LowStockAlert items={dashboard?.lowStock ?? []} />
     </div>
   );
 }

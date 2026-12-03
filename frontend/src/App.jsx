@@ -379,6 +379,7 @@ function SellerPortal() {
 
               <Route path="/settings/offers" element={<Offers />} />
               <Route path="/settings/offers/new" element={<CreateOffer />} />
+              <Route path="/settings/offers/:id/edit" element={<CreateOffer />} />
 
             </Routes>
           </Suspense>

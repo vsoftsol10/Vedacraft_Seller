@@ -3,7 +3,7 @@ import useInsightQuery from "./useInsightQuery";
 
 function TipRow({ title, description, image }) {
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0">
       <img
         src={image || "/images/placeholder-product.jpg"}
         alt={title}
@@ -19,7 +19,7 @@ function TipRow({ title, description, image }) {
 
 function TipRowSkeleton() {
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0">
       <div className="h-10 w-10 shrink-0 animate-pulse rounded-md bg-gray-100" />
       <div className="flex-1 space-y-2">
         <div className="h-3 w-1/3 animate-pulse rounded bg-gray-100" />
@@ -35,7 +35,7 @@ export default function BusinessTips() {
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-5">
       <h2 className="mb-4 text-base font-semibold text-gray-900">Business Tips</h2>
-      <div className="space-y-4">
+      <div className="divide-y divide-gray-200">
         {isLoading &&
           Array.from({ length: 3 }).map((_, i) => <TipRowSkeleton key={i} />)}
         {isError && (

@@ -279,7 +279,9 @@ export const updateOffer = async (req, res, next) => {
     const productIds = payload.scope === "select_products"
       ? await ownedProducts(req.seller.id, requestedIds ?? currentIdsByOffer.get(existing.id) ?? [])
       : [];
-    if (existing.is_active) await assertNoActiveOfferConflict(req.seller.id, payload.scope, productIds, existing.id);
+    if (effectiveStatus({ ...existing, ...payload }) === "Active") {
+      await assertNoActiveOfferConflict(req.seller.id, payload.scope, productIds, existing.id);
+    }
     const { data: offer, error } = await supabase.from(offersTable).update(payload).eq("id", existing.id).eq("seller_id", req.seller.id).select().single();
     if (error) throw error;
     const { error: deleteLinksError } = await supabase.from(offerProductsTable).delete().eq("offer_id", existing.id);
