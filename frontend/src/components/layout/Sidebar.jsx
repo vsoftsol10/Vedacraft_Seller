@@ -102,7 +102,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-40 h-screen w-[274px] bg-white border-r border-gray-200 flex flex-col overflow-y-auto transition-transform duration-200 ease-in-out
+        className={`fixed top-0 left-0 z-40 h-screen w-[274px] bg-[#fafafa] border-r border-gray-200 flex flex-col overflow-y-auto transition-transform duration-200 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`}
       >
         {/* Logo */}
@@ -132,7 +132,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
                   }}
                   className={`flex w-full items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isSettingsActive
-                      ? "bg-emerald-50 text-emerald-700"
+                      ? "bg-[#f6c744] text-gray-900"
                       : "text-gray-600 hover:bg-gray-50"
                   }`}
                 >
@@ -153,7 +153,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
                       className={({ isActive }) =>
                         `block px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                           isActive
-                            ? "bg-emerald-50 text-emerald-700 font-semibold"
+                            ? "bg-[#fff3cf] text-gray-900 font-semibold"
                             : "text-gray-500 hover:bg-gray-50"
                         }`
                       }
@@ -166,7 +166,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
                       className={({ isActive }) =>
                         `block px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                           isActive
-                            ? "bg-emerald-50 text-emerald-700 font-semibold"
+                            ? "bg-[#fff3cf] text-gray-900 font-semibold"
                             : "text-gray-500 hover:bg-gray-50"
                         }`
                       }
@@ -179,7 +179,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
                       className={({ isActive }) =>
                         `block px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                           isActive
-                            ? "bg-emerald-50 text-emerald-700 font-semibold"
+                            ? "bg-[#fff3cf] text-gray-900 font-semibold"
                             : "text-gray-500 hover:bg-gray-50"
                         }`
                       }
@@ -192,7 +192,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
                       className={({ isActive }) =>
                         `block px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                           isActive
-                            ? "bg-emerald-50 text-emerald-700 font-semibold"
+                            ? "bg-[#fff3cf] text-gray-900 font-semibold"
                             : "text-gray-500 hover:bg-gray-50"
                         }`
                       }
@@ -205,7 +205,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
                       className={({ isActive }) =>
                         `block px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                           isActive
-                            ? "bg-emerald-50 text-emerald-700 font-semibold"
+                            ? "bg-[#fff3cf] text-gray-900 font-semibold"
                             : "text-gray-500 hover:bg-gray-50"
                         }`
                       }
@@ -224,7 +224,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-emerald-50 text-emerald-700"
+                      ? "bg-[#f6c744] text-gray-900"
                       : "text-gray-600 hover:bg-gray-50"
                   }`
                 }

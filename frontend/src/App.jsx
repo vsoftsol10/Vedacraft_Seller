@@ -41,14 +41,13 @@ const Offers = lazy(() => import("./pages/Offers"));
 const CreateOffer = lazy(() => import("./pages/CreateOffer"));
 const SIDEBAR_WIDTH = "w-[288px]";
 const NAV_ITEM = "mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-base text-[#444] no-underline hover:bg-[#f5f5f5]";
-const ACTIVE_NAV_ITEM = "bg-[#e4f4e2] font-semibold text-[#2f7a3c]";
+const ACTIVE_NAV_ITEM = "bg-[#f6c744] font-semibold text-gray-900";
 const SETTINGS_BUTTON = `${NAV_ITEM} w-full cursor-pointer border-0 bg-transparent text-left font-[inherit]`;
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutGrid },
   { to: "/products", label: "Products", icon: Package },
   { to: "/orders", label: "Orders", icon: ShoppingCart },
-  // { to: "/inventory", label: "Inventory", icon: Boxes },
   { to: "/insights", label: "Insights", icon: LineChart },
   { to: "/earnings", label: "Earnings", icon: Wallet },
   { to: "/reviews", label: "Reviews", icon: Star },
@@ -77,6 +76,7 @@ function PageLoading() {
 }
 
 function HeaderProfileImage() {
+  const navigate = useNavigate();
   const [imageUrl, setImageUrl] = useState(null);
 
   useEffect(() => {
@@ -97,8 +97,19 @@ function HeaderProfileImage() {
     };
   }, []);
 
-  if (!imageUrl) return <div className="h-7 w-7 rounded-full bg-[#ddd]" aria-label="Profile image" />;
-  return <img src={imageUrl} alt="Profile" className="h-7 w-7 rounded-full object-cover" onError={() => setImageUrl(null)} />;
+  return (
+    <button
+      type="button"
+      onClick={() => navigate("/settings/profile")}
+      className="h-9 w-9 shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-1 hover:ring-2 hover:ring-[#f6c744] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8860b]"
+      aria-label="Go to profile"
+      title="Profile"
+    >
+      {imageUrl
+        ? <img src={imageUrl} alt="" className="h-7 w-7 rounded-full object-cover" onError={() => setImageUrl(null)} />
+        : <span className="block h-7 w-7 rounded-full bg-[#ddd]" aria-hidden="true" />}
+    </button>
+  );
 }
 
 // Polls for new orders and plays the truck -> leaf burst -> popup animation.
@@ -214,7 +225,7 @@ function PageSearch({ onNavigate }) {
   };
 
   return <div ref={searchRef} className="relative max-w-[440px] flex-1">
-    <input value={query} onChange={(event) => { setQuery(event.target.value); setActiveIndex(0); setOpen(true); }} onFocus={() => normalizedQuery && setOpen(true)} onKeyDown={handleKeyDown} className="w-full rounded-md border border-[#e5e5e5] px-3 py-2 text-xs" placeholder="Search pages" role="combobox" aria-expanded={open && Boolean(normalizedQuery)} aria-controls="page-search-results" aria-autocomplete="list" />
+    <input value={query} onChange={(event) => { setQuery(event.target.value); setActiveIndex(0); setOpen(true); }} onFocus={() => normalizedQuery && setOpen(true)} onKeyDown={handleKeyDown} className="w-full rounded-md border border-[#e5e5e5] bg-white px-3 py-2 text-xs text-gray-900 placeholder:text-gray-500" placeholder="Search pages" role="combobox" aria-expanded={open && Boolean(normalizedQuery)} aria-controls="page-search-results" aria-autocomplete="list" />
     {open && normalizedQuery && <div id="page-search-results" role="listbox" className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
       {matches.length ? matches.map((page, index) => <button key={`${page.label}-${page.to}`} type="button" role="option" aria-selected={index === activeIndex} onMouseEnter={() => setActiveIndex(index)} onClick={() => choose(page)} className={`flex w-full cursor-pointer items-center border-0 px-3.5 py-2.5 text-left text-sm ${index === activeIndex ? "bg-[#eaf6e8] text-[#276b35]" : "bg-white text-[#333] hover:bg-gray-50"}`}><span>{page.label}</span><span className="ml-auto text-xs text-gray-400">Go to page</span></button>) : <p className="m-0 px-3.5 py-3 text-sm text-gray-500">No matching pages.</p>}
     </div>}
@@ -285,15 +296,15 @@ function SellerPortal() {
         )}
 
         <aside
-          className={`fixed inset-y-0 left-0 z-40 flex h-screen ${SIDEBAR_WIDTH} shrink-0 flex-col overflow-y-auto border-r border-[#eee] bg-white px-4 py-5 transition-transform duration-200 ease-in-out
+          className={`fixed inset-y-0 left-0 z-40 flex h-screen ${SIDEBAR_WIDTH} shrink-0 flex-col overflow-hidden border-r border-[#eee] bg-[#fafafa] px-4 pb-5 transition-transform duration-200 ease-in-out
             ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:sticky lg:top-0 lg:translate-x-0`}
         >
-          <div className="mb-4 flex items-center justify-between border-b border-[#eee] px-1 pb-5">
+          <div className="mb-4 flex h-[72px] shrink-0 items-center justify-between border-b border-[#eee] px-1">
             <div>
-              <div className="h-12 overflow-hidden">
-                <img ref={logoRef} src={logo} alt="VedaCrafts" className="h-14 w-auto" />
+              <div className="h-10 overflow-hidden">
+                <img ref={logoRef} src={logo} alt="VedaCrafts" className="h-10 w-auto" />
               </div>
-              <span className="mt-1.5 block whitespace-nowrap pl-1 text-xs font-medium tracking-[0.02em] text-[#111111]">Connect | Collaborate | Grow</span>
+              <span className="mt-0.5 block whitespace-nowrap pl-1 text-[10px] font-medium tracking-[0.02em] text-[#111111]">Connect | Collaborate | Grow</span>
             </div>
             <button
               type="button"
@@ -304,12 +315,12 @@ function SellerPortal() {
               <X size={20} />
             </button>
           </div>
-          <nav className="flex-1">
+          <nav className="min-h-0 flex-1 overflow-y-auto">
             {navItems.map(({ to, label, icon: Icon }) => label === "Settings" ? (
               <div key={to}>
                 <button
                   type="button"
-                  className={`${SETTINGS_BUTTON}${isSettingsRoute ? " bg-[#e4f4e2] font-semibold text-[#2f7a3c]" : ""}`}
+                  className={`${SETTINGS_BUTTON}${isSettingsRoute ? " bg-[#f6c744] font-semibold text-gray-900" : ""}`}
                   onClick={() => {
                     const next = !settingsOpen;
                     setSettingsOpenOverride(next);
@@ -322,11 +333,11 @@ function SellerPortal() {
                   <Icon size={22} /> <span className="flex-1">Settings</span><ChevronDown size={18} className={`transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""}`} />
                 </button>
                 {settingsOpen && <div className="mb-2 ml-[46px] grid -mt-px gap-1">
-                  <NavLink to="/settings/profile" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#f1f8f0] hover:font-semibold hover:text-[#2f7a3c]${isActive ? " bg-[#f1f8f0] font-semibold text-[#2f7a3c]" : ""}`}>Profile</NavLink>
-                  <NavLink to="/settings/documents" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#f1f8f0] hover:font-semibold hover:text-[#2f7a3c]${isActive ? " bg-[#f1f8f0] font-semibold text-[#2f7a3c]" : ""}`}>Documents</NavLink>
-                  <NavLink to="/settings/business-information" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#f1f8f0] hover:font-semibold hover:text-[#2f7a3c]${isActive ? " bg-[#f1f8f0] font-semibold text-[#2f7a3c]" : ""}`}>Business Information</NavLink>
-                  <NavLink to="/settings/bank-details" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#f1f8f0] hover:font-semibold hover:text-[#2f7a3c]${isActive ? " bg-[#f1f8f0] font-semibold text-[#2f7a3c]" : ""}`}>Bank Details</NavLink>
-                  <NavLink to="/settings/selling-location" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#f1f8f0] hover:font-semibold hover:text-[#2f7a3c]${isActive ? " bg-[#f1f8f0] font-semibold text-[#2f7a3c]" : ""}`}>Selling Location</NavLink>
+                  <NavLink to="/settings/profile" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#fff3cf] hover:font-semibold hover:text-gray-900${isActive ? " bg-[#fff3cf] font-semibold text-gray-900" : ""}`}>Profile</NavLink>
+                  <NavLink to="/settings/documents" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#fff3cf] hover:font-semibold hover:text-gray-900${isActive ? " bg-[#fff3cf] font-semibold text-gray-900" : ""}`}>Documents</NavLink>
+                  <NavLink to="/settings/business-information" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#fff3cf] hover:font-semibold hover:text-gray-900${isActive ? " bg-[#fff3cf] font-semibold text-gray-900" : ""}`}>Business Information</NavLink>
+                  <NavLink to="/settings/bank-details" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#fff3cf] hover:font-semibold hover:text-gray-900${isActive ? " bg-[#fff3cf] font-semibold text-gray-900" : ""}`}>Bank Details</NavLink>
+                  <NavLink to="/settings/selling-location" onClick={closeSidebar} className={({ isActive }) => `rounded-md px-3 py-2.5 text-left text-sm text-[#666] no-underline hover:bg-[#fff3cf] hover:font-semibold hover:text-gray-900${isActive ? " bg-[#fff3cf] font-semibold text-gray-900" : ""}`}>Selling Location</NavLink>
                 </div>}
               </div>
             ) : (
@@ -340,8 +351,8 @@ function SellerPortal() {
           </button>
         </aside>
 
-        <main className="flex-1 px-4 py-4 sm:px-6">
-          <header ref={headerRef} className="sticky top-0 z-20 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-3 border-b border-[#e5e7eb] bg-white px-4 py-3 sm:-mx-6 sm:px-6">
+        <main className="flex-1 bg-white px-4 py-4 sm:px-6">
+          <header ref={headerRef} className="sticky top-0 z-20 -mx-4 -mt-4 mb-4 flex h-[72px] shrink-0 items-center justify-between gap-3 border-b border-[#e5e7eb] bg-white px-4 sm:-mx-6 sm:px-6">
             <button
               type="button"
               className="text-[#444] hover:text-[#222] lg:hidden"

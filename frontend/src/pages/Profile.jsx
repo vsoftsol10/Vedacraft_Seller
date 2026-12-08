@@ -270,10 +270,10 @@ export default function Profile() {
   }
 
   return (
-    <div className="w-full max-w-[1100px] py-4 text-[#111]">
+    <div className="w-full max-w-[1100px] py-2 text-[#111]">
       {/* Title & Description */}
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-[#111]">Profile</h1>
+      <div className="mb-2">
+        <h1 className="text-2xl font-bold tracking-tight text-[#111]">Profile</h1>
         <p className="mt-1 text-sm text-[#555]">
           Manage your personal and store profile information.
         </p>
@@ -304,12 +304,12 @@ export default function Profile() {
 
       <form onSubmit={handleSubmit} noValidate>
         {/* Form Inputs Grid */}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
           {/* Full Name */}
           <div>
             <label
               htmlFor="fullName"
-              className="mb-2 block text-base font-medium text-[#111]"
+              className="mb-2 block text-sm font-medium text-[#111]"
             >
               Full Name
             </label>
@@ -320,6 +320,7 @@ export default function Profile() {
               value={form.fullName}
               onChange={handleChange}
               placeholder="Enter your full name"
+              className={`h-10 w-full rounded-lg border px-3 text-sm text-[#111] focus:border-[#777] focus:outline-none ${errors.fullName ? "border-red-500" : "border-[#aaa]"}`}
             />
             {errors.fullName && (
               <p className="mt-1 text-sm text-red-600">{errors.fullName}</p>
@@ -330,7 +331,7 @@ export default function Profile() {
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-base font-medium text-[#111]"
+              className="mb-2 block text-sm font-medium text-[#111]"
             >
               Email Address
             </label>
@@ -341,6 +342,7 @@ export default function Profile() {
               value={form.email}
               onChange={handleChange}
               placeholder="you@example.com"
+              className={`h-10 w-full rounded-lg border px-3 text-sm text-[#111] focus:border-[#777] focus:outline-none ${errors.email ? "border-red-500" : "border-[#aaa]"}`}
             />
             {errors.email && (
               <p className="mt-1 text-sm text-red-600">{errors.email}</p>
@@ -351,7 +353,7 @@ export default function Profile() {
           <div>
             <label
               htmlFor="mobileNumber"
-              className="mb-2 block text-base font-medium text-[#111]"
+              className="mb-2 block text-sm font-medium text-[#111]"
             >
               Mobile Number
             </label>
@@ -362,7 +364,7 @@ export default function Profile() {
               value={form.mobileNumber}
               onChange={handleChange}
               placeholder="e.g. 9876543210"
-              className={`h-12 w-full rounded-lg border px-4 text-base text-[#111] placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-[#2f7a3c] ${
+              className={`h-10 w-full rounded-lg border px-3 text-sm text-[#111] placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-[#2f7a3c] ${
                 errors.mobileNumber ? "border-red-500" : "border-gray-300 focus:border-[#2f7a3c]"
               }`}
             />
@@ -375,7 +377,7 @@ export default function Profile() {
           <div>
             <label
               htmlFor="alternateNumber"
-              className="mb-2 block text-base font-medium text-[#111]"
+              className="mb-2 block text-sm font-medium text-[#111]"
             >
               Alternate Number <span className="font-normal text-gray-400">(optional )</span>
             </label>
@@ -386,7 +388,7 @@ export default function Profile() {
               value={form.alternateNumber}
               onChange={handleChange}
               placeholder="e.g. 9876543210 (optional)"
-              className={`h-12 w-full rounded-lg border px-4 text-base text-[#111] placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-[#2f7a3c] ${
+              className={`h-10 w-full rounded-lg border px-3 text-sm text-[#111] placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-[#2f7a3c] ${
                 errors.alternateNumber ? "border-red-500" : "border-gray-300 focus:border-[#2f7a3c]"
               }`}
             />
@@ -397,7 +399,7 @@ export default function Profile() {
         </div>
 
         {/* Upload Cover Image Box */}
-        <div className="mt-6">
+        <div className="mt-5">
           <input
             ref={fileInputRef}
             type="file"
@@ -407,7 +409,7 @@ export default function Profile() {
           />
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="group relative flex h-32 w-36 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-gray-300 bg-white p-3 text-center transition hover:border-gray-400"
+            className="group relative flex h-20 w-[92px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-md border border-[#d5d5d5] bg-white p-2 text-center transition hover:border-gray-400"
           >
             {displayImage ? (
               <>
@@ -430,14 +432,14 @@ export default function Profile() {
               </>
             ) : (
               <>
-                <Upload size={24} className="mb-1 text-gray-400 stroke-[1.5]" />
-                <span className="text-[11px] leading-tight text-gray-400">
+                <Upload size={20} className="mb-1 text-gray-400 stroke-[1.5]" />
+                <span className="text-[8px] leading-tight text-gray-400">
                   Upload Cover Image
                 </span>
-                <span className="mt-1 text-[10px] leading-tight text-gray-400">
+                <span className="mt-1 text-[8px] leading-tight text-gray-400">
                   PNG ,JPG
                 </span>
-                <span className="text-[10px] leading-tight text-gray-400">
+                <span className="text-[8px] leading-tight text-gray-400">
                   (Max 2MB)
                 </span>
               </>
@@ -449,18 +451,18 @@ export default function Profile() {
         </div>
 
         {/* Selling Status */}
-        <div className="mt-8">
+        <div className="mt-2">
           <h2 className="text-lg font-bold text-[#111]">Selling Status</h2>
           <div className="mt-1 flex items-center justify-between">
             <div>
               <button
                 type="button"
                 onClick={handleToggleSelling}
-                className="text-base font-semibold text-[#111] hover:underline cursor-pointer bg-transparent border-0 p-0 text-left"
+                className="text-sm font-semibold text-[#111] hover:underline cursor-pointer bg-transparent border-0 p-0 text-left"
               >
                 {form.isSellingActive ? "Active" : "Inactive"}
               </button>
-              <p className="mt-0.5 text-sm text-[#666]">
+              <p className="mt-0.5 text-xs text-[#666]">
                 {form.isSellingActive
                   ? "Your store is currently accepting new orders"
                   : "Your store is currently not accepting new orders"}
@@ -487,18 +489,18 @@ export default function Profile() {
         </div>
 
         {/* Buttons (Cancel and Save) */}
-        <div className="mt-12 flex justify-end gap-4 pb-8">
+        <div className="mt-8 flex justify-end gap-3 pb-8">
           <button
             type="button"
             onClick={handleCancel}
-            className="h-11 min-w-[140px] rounded-lg border border-black bg-white px-6 text-base font-medium text-black transition-colors hover:bg-gray-50"
+            className="h-10 min-w-[140px] rounded-lg border border-black bg-white px-6 text-sm font-medium text-black transition-colors hover:bg-gray-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="h-11 min-w-[140px] rounded-lg border-0 bg-[#257d2a] px-6 text-base font-medium text-white transition-colors hover:bg-[#1f6823] disabled:opacity-50"
+            className="h-10 min-w-[140px] rounded-lg border-0 bg-[#257d2a] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1f6823] disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save"}
           </button>

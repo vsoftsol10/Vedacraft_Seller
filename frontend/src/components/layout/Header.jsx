@@ -39,7 +39,7 @@ import { Search, Bell, Menu } from "lucide-react";
 
 export default function Header({ sellerName = "Priya", avatarUrl, onMenuClick }) {
   return (
-    <header className="bg-white px-4 py-4 sm:px-9">
+    <header className="flex h-[72px] shrink-0 items-center bg-white px-4 sm:px-9">
       <div className="flex items-center justify-between gap-3">
         <button
           onClick={onMenuClick}
